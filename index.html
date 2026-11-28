@@ -240,8 +240,9 @@ function rr(P,q){var tl=[],log=[],t=0,rem={},Q=[],inQ={},n=P.length;
   function adm(){so.forEach(function(p){if(p.at<=t&&!inQ[p.id]&&rem[p.id]>0){Q.push(p.id);inQ[p.id]=1;}});}
   adm();
   while(n){if(!Q.length){var nx=Math.min.apply(null,so.filter(function(p){return rem[p.id]>0&&!inQ[p.id];}).map(function(p){return p.at;}));push(tl,-1,t,nx);t=nx;adm();continue;}
-    var id=Q.shift(),r=Math.min(q,rem[id]),s=t;t+=r;rem[id]-=r;push(tl,id,s,t);log.push({id:id,start:s,end:t,rem:rem[id]});inQ[id]=0;adm();
-    if(rem[id]>0){Q.push(id);inQ[id]=1;}else n--;}
+    var id=Q.shift(),r=Math.min(q,rem[id]),s=t;t+=r;rem[id]-=r;push(tl,id,s,t);log.push({id:id,start:s,end:t,rem:rem[id]});
+    adm(); /* processes that arrived up to time t join the queue first; the running one stays flagged inQ so it is not added twice */
+    if(rem[id]>0)Q.push(id);else{inQ[id]=0;n--;}}
   return{tl:tl,log:log};}
 function metrics(P,tl){
   var rows=P.map(function(p){var sg=tl.filter(function(s){return s.id===p.id;});
